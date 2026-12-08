@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Q1 Erdkunde – Internationale Migration · Klausurtraining</title>
+<style>
+:root{
+  --bg:#f4f6f3; --card:#fff; --ink:#1f2a24; --muted:#5d6b63; --line:#d9e0db;
+  --green:#2e7d5b; --green-l:#e3f1ea; --red:#c0392b; --red-l:#fbe7e4;
+  --blue:#2c5d8f; --blue-l:#e5eef8; --amber:#b9770e; --amber-l:#fdf2dc; --violet:#6b4c9a; --violet-l:#efe9f7;
+  --r:14px;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);line-height:1.5}
+header{background:var(--green);color:#fff;padding:22px 18px 16px}
+header h1{margin:0;font-size:1.35rem}
+header p{margin:4px 0 0;opacity:.85;font-size:.92rem}
+nav{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid var(--line);display:flex;overflow-x:auto;gap:4px;padding:8px}
+nav button{flex:0 0 auto;border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 13px;font-size:.88rem;cursor:pointer;color:var(--ink)}
+nav button.active{background:var(--green);border-color:var(--green);color:#fff}
+main{max-width:900px;margin:0 auto;padding:16px}
+section{display:none}
+section.active{display:block}
+h2{font-size:1.25rem;margin:6px 0 12px}
+h3{font-size:1.05rem;margin:18px 0 8px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px;margin-bottom:14px}
+.info{border-left:5px solid var(--green)}
+.tip{background:var(--amber-l);border-color:#f0d9a8}
+.small{font-size:.86rem;color:var(--muted)}
+.btn{border:none;background:var(--green);color:#fff;border-radius:10px;padding:9px 15px;font-size:.92rem;cursor:pointer}
+.btn.sec{background:#fff;color:var(--green);border:1px solid var(--green)}
+.btn:disabled{opacity:.45;cursor:default}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.pill{display:inline-block;padding:2px 9px;border-radius:999px;font-size:.8rem;background:var(--green-l);color:var(--green);font-weight:600}
+table{width:100%;border-collapse:collapse;font-size:.92rem}
+td,th{border:1px solid var(--line);padding:7px 9px;text-align:left;vertical-align:top}
+th{background:var(--green-l)}
+ul{padding-left:20px;margin:6px 0}
+/* Flashcards */
+.fc-wrap{perspective:1200px;margin:10px 0}
+.fc{position:relative;width:100%;min-height:230px;cursor:pointer;transition:transform .5s;transform-style:preserve-3d}
+.fc.flip{transform:rotateY(180deg)}
+.fc-face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:var(--r);padding:22px;display:flex;flex-direction:column;justify-content:center;border:1px solid var(--line)}
+.fc-front{background:#fff;align-items:center;text-align:center}
+.fc-front .term{font-size:1.6rem;font-weight:700;color:var(--green)}
+.fc-back{background:var(--green-l);transform:rotateY(180deg);font-size:.98rem}
+.fc-back .ex{margin-top:10px;font-size:.88rem;color:var(--muted)}
+/* Quiz */
+.q{margin-bottom:12px}
+.q .qt{font-weight:600;margin-bottom:8px}
+.opt{display:block;width:100%;text-align:left;margin:6px 0;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;cursor:pointer;font-size:.94rem;color:var(--ink)}
+.opt:hover:not(:disabled){border-color:var(--green)}
+.opt.right{background:var(--green-l);border-color:var(--green)}
+.opt.wrong{background:var(--red-l);border-color:var(--red)}
+.expl{display:none;margin-top:8px;padding:10px;border-radius:10px;background:#f7f9f8;font-size:.9rem}
+.expl.show{display:block}
+.score{font-weight:700;font-size:1.05rem}
+.bar{height:8px;background:var(--line);border-radius:6px;overflow:hidden;margin:6px 0 12px}
+.bar>div{height:100%;background:var(--green);width:0;transition:width .3s}
+/* Sort game */
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.chip{padding:8px 12px;border-radius:999px;border:1px solid var(--line);background:#fff;cursor:pointer;font-size:.9rem}
+.chip.sel{outline:3px solid var(--amber);}
+.bins{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px}
+.bin{border:2px dashed var(--line);border-radius:var(--r);padding:10px;min-height:110px;cursor:pointer;background:#fff}
+.bin h4{margin:0 0 6px;font-size:.95rem}
+.bin.push{border-color:#e6a49c}.bin.push h4{color:var(--red)}
+.bin.pull{border-color:#8cc5aa}.bin.pull h4{color:var(--green)}
+.bin.hind{border-color:#e8c47a}.bin.hind h4{color:var(--amber)}
+.bin.pers{border-color:#b9a3dc}.bin.pers h4{color:var(--violet)}
+.placed{display:inline-block;margin:3px;padding:4px 9px;border-radius:999px;font-size:.82rem;background:#f1f3f2}
+.placed.ok{background:var(--green-l);color:var(--green)}
+.placed.no{background:var(--red-l);color:var(--red)}
+/* reveal */
+details{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin:8px 0}
+details summary{cursor:pointer;font-weight:600}
+details[open] summary{margin-bottom:6px}
+/* Lückentext */
+.gap{border:none;border-bottom:2px solid var(--green);background:var(--green-l);padding:2px 6px;font-size:.95rem;width:150px;border-radius:4px 4px 0 0}
+.gap.ok{background:#c9ecd9;border-color:var(--green)}
+.gap.no{background:var(--red-l);border-color:var(--red)}
+.lt{line-height:2.2}
+/* Model SVG */
+.model svg{width:100%;height:auto}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px}
+.kpi{background:var(--blue-l);border-radius:12px;padding:12px}
+.kpi b{display:block;font-size:1.4rem;color:var(--blue)}
+footer{text-align:center;font-size:.8rem;color:var(--muted);padding:20px}
+</style>
+</head>
+<body>
+<header>
+  <h1>🌍 Internationale Migration – Klausurtraining Q1</h1>
+  <p>Erdkunde NRW · Fachbegriffe, Push-Pull-Modell, Katar, Migration als Entwicklungschance, Europas Grenzen</p>
+</header>
+
+<nav id="nav">
+  <button data-s="start" class="active">Start</button>
+  <button data-s="begriffe">📇 Fachbegriffe</button>
+  <button data-s="pushpull">↔️ Push &amp; Pull</button>
+  <button data-s="katar">🏗️ Katar</button>
+  <button data-s="entwicklung">💸 Entwicklungschance</button>
+  <button data-s="europa">🇪🇺 Europas Grenzen</button>
+  <button data-s="lueckentext">✏️ Lückentext</button>
+  <button data-s="test">🎯 Abschlusstest</button>
+</nav>
+
+<main>
+
+<!-- START -->
+<section id="start" class="active">
+  <div class="card info">
+    <h2>So lernst du mit dieser Seite</h2>
+    <ol>
+      <li><b>Fachbegriffe</b> mit Karteikarten wiederholen – danach das Begriffs-Quiz machen.</li>
+      <li><b>Push &amp; Pull</b>: Modell verstehen und Faktoren richtig zuordnen.</li>
+      <li>Die drei Fallbeispiele durcharbeiten: <b>Katar</b>, <b>Migration als Entwicklungschance</b>, <b>Europas Grenzen</b>. Jede Seite endet mit Klausurfragen zum Aufdecken.</li>
+      <li>Mit dem <b>Lückentext</b> („Das Wichtigste in Kürze“) und dem <b>Abschlusstest</b> prüfst du, ob alles sitzt.</li>
+    </ol>
+  </div>
+  <div class="card tip">
+    <b>Klausur-Tipp – Operatoren beachten:</b>
+    <ul>
+      <li><b>Beschreiben / Kennzeichnen</b> (AFB I): Sachverhalte strukturiert wiedergeben, mit Zahlen aus dem Material belegen.</li>
+      <li><b>Erläutern / Erklären</b> (AFB II): Ursachen und Zusammenhänge darstellen („weil …, dadurch …, folglich …“).</li>
+      <li><b>Beurteilen / Bewerten / Stellung nehmen</b> (AFB III): Pro und Contra abwägen, zu einem begründeten Urteil kommen.</li>
+    </ul>
+  </div>
+  <div class="card">
+    <h3 style="margin-top:0">Dein Fortschritt</h3>
+    <div id="progress" class="small">Noch keine Tests gemacht.</div>
+  </div>
+</section>
+
+<!-- BEGRIFFE -->
+<section id="begriffe">
+  <h2>📇 Fachbegriffe – Karteikarten</h2>
+  <div class="card">
+    <div class="row" style="justify-content:space-between">
+      <span class="pill" id="fcCount">1 / 1</span>
+      <div class="row">
+        <button class="btn sec" id="fcShuffle">🔀 Mischen</button>
+        <button class="btn sec" id="fcMode">Rückseite zuerst</button>
+      </div>
+    </div>
+    <div class="fc-wrap"><div class="fc" id="fc">
+      <div class="fc-face fc-front"><div class="term" id="fcFront"></div><div class="small" style="margin-top:12px">Tippen zum Umdrehen</div></div>
+      <div class="fc-face fc-back"><div id="fcBack"></div></div>
+    </div></div>
+    <div class="row" style="justify-content:space-between">
+      <button class="btn sec" id="fcPrev">← Zurück</button>
+      <button class="btn" id="fcNext">Weiter →</button>
+    </div>
+  </div>
+
+  <h2>Begriffs-Quiz: Welcher Begriff passt?</h2>
+  <div class="card">
+    <div class="row" style="justify-content:space-between"><span class="score" id="bqScore">0 / 0</span><button class="btn sec" id="bqNew">Neue Runde</button></div>
+    <div class="bar"><div id="bqBar"></div></div>
+    <div id="bq"></div>
+  </div>
+</section>
+
+<!-- PUSH PULL -->
+<section id="pushpull">
+  <h2>↔️ Das Push-and-Pull-Modell (nach Everett S. Lee)</h2>
+  <div class="card model">
+    <svg viewBox="0 0 700 260" role="img" aria-label="Push-Pull-Modell">
+      <circle cx="120" cy="120" r="85" fill="#e3f1ea" stroke="#2e7d5b" stroke-width="3"/>
+      <circle cx="580" cy="120" r="85" fill="#e3f1ea" stroke="#2e7d5b" stroke-width="3"/>
+      <g font-size="26" font-weight="700" text-anchor="middle">
+        <text x="85" y="85" fill="#2e7d5b">+</text><text x="150" y="95" fill="#c0392b">−</text>
+        <text x="110" y="125" fill="#888">0</text><text x="70" y="140" fill="#c0392b">−</text>
+        <text x="155" y="150" fill="#2e7d5b">+</text><text x="115" y="180" fill="#c0392b">−</text>
+        <text x="545" y="85" fill="#2e7d5b">+</text><text x="610" y="95" fill="#888">0</text>
+        <text x="575" y="125" fill="#2e7d5b">+</text><text x="535" y="145" fill="#c0392b">−</text>
+        <text x="615" y="150" fill="#2e7d5b">+</text><text x="575" y="180" fill="#888">0</text>
+      </g>
+      <polyline points="210,150 250,150 262,70 275,150 300,150 312,60 325,150 350,150 362,75 375,150 400,150 412,55 425,150 450,150 462,80 475,150 490,150" fill="none" stroke="#c0392b" stroke-width="3"/>
+      <text x="350" y="185" text-anchor="middle" font-size="15" fill="#1f2a24">intervenierende Hindernisse</text>
+      <text x="120" y="232" text-anchor="middle" font-size="15" font-weight="600">Herkunftsort / -gebiet</text>
+      <text x="580" y="232" text-anchor="middle" font-size="15" font-weight="600">Zielort / -gebiet</text>
+      <text x="350" y="252" text-anchor="middle" font-size="12" fill="#5d6b63">+ Pull-Faktor · − Push-Faktor · 0 neutral (Menschen verhalten sich indifferent)</text>
+    </svg>
+  </div>
+  <div class="grid2">
+    <div class="card" style="border-left:5px solid var(--red)"><b style="color:var(--red)">Push-Faktoren (−)</b><br>stoßen Menschen vom Herkunftsgebiet <b>ab</b> bzw. halten sie vom Zielgebiet fern.<br><span class="small">z. B. Arbeitslosigkeit, Armut, Krieg, Verfolgung, Naturkatastrophen, Klimawandel, schlechte Gesundheitsversorgung, fehlende Bildungschancen</span></div>
+    <div class="card" style="border-left:5px solid var(--green)"><b style="color:var(--green)">Pull-Faktoren (+)</b><br>ziehen Menschen ins Zielgebiet <b>an</b> bzw. halten sie im Herkunftsgebiet.<br><span class="small">z. B. Arbeitsplätze, hohe Löhne, Sicherheit, Bildung, medizinische Versorgung, Familie/Freunde vor Ort, politische Freiheit</span></div>
+    <div class="card" style="border-left:5px solid var(--amber)"><b style="color:var(--amber)">Intervenierende Hindernisse</b><br>stehen zwischen Herkunft und Ziel und erschweren die Wanderung.<br><span class="small">z. B. Entfernung, Reisekosten, Vermittlungsgebühren, restriktive Einwanderungspolitik, Grenzzäune, Visa, Sprachbarrieren</span></div>
+    <div class="card" style="border-left:5px solid var(--violet)"><b style="color:var(--violet)">Persönliche Faktoren</b><br>Jeder bewertet die Faktoren <b>individuell</b> – deshalb entscheiden Menschen in gleicher Lage unterschiedlich.<br><span class="small">z. B. Alter, Persönlichkeit, Risikobereitschaft, Ressourcen (Geld, Bildung), Lebenslage, emotionale Bindung an Familie und Heimat</span></div>
+  </div>
+  <div class="card tip"><b>Merke:</b> Migration entsteht aus dem <b>Zusammenspiel</b> vieler Faktoren. Meist reicht ein einzelner Faktor nicht – entscheidend ist das <b>Gefälle</b> zwischen Herkunfts- und Zielgebiet. Zusätzlich spielen <b>Wegbereiter</b> (Agenturen, Schleuser, Verwandte im Ausland als soziale Netzwerke) eine wichtige Rolle.<br><br><b>Kritik am Modell:</b> stark vereinfacht; geht von rationalen, frei entscheidenden Menschen aus (passt schlecht zu Flucht); Faktoren lassen sich oft nicht eindeutig trennen; Netzwerke und Rückwanderung werden kaum berücksichtigt.</div>
+
+  <h2>🎮 Zuordnungsspiel</h2>
+  <div class="card">
+    <p class="small" style="margin-top:0">Tippe einen Faktor an und danach die passende Box. Die Faktoren stammen v. a. aus dem Fallbeispiel <b>Dambar Rai</b> (Nepal → Katar).</p>
+    <div class="row" style="justify-content:space-between"><span class="score" id="sgScore">0 richtig</span><button class="btn sec" id="sgReset">Neu starten</button></div>
+    <div class="chips" id="sgChips"></div>
+    <div class="bins">
+      <div class="bin push" data-bin="push"><h4>Push-Faktor (Nepal)</h4><div></div></div>
+      <div class="bin pull" data-bin="pull"><h4>Pull-Faktor (Katar)</h4><div></div></div>
+      <div class="bin hind" data-bin="hind"><h4>Intervenierendes Hindernis</h4><div></div></div>
+      <div class="bin pers" data-bin="pers"><h4>Persönlicher Faktor</h4><div></div></div>
+    </div>
+    <div id="sgMsg" class="small" style="margin-top:10px"></div>
+  </div>
+
+  <h2>Klausurfragen zum Aufdecken</h2>
+  <details><summary>Erläutern Sie das Push-Pull-Modell der Migration (M7, S. 127).</summary>
+    Das Modell (nach E. S. Lee) erklärt Wanderungsentscheidungen durch Faktoren im Herkunfts- und im Zielgebiet. <b>Push-Faktoren</b> (−) stoßen ab (z. B. Arbeitslosigkeit), <b>Pull-Faktoren</b> (+) ziehen an (z. B. hohe Löhne); neutrale Faktoren (0) beeinflussen nicht. Zwischen beiden Gebieten liegen <b>intervenierende Hindernisse</b> (Kosten, Entfernung, restriktive Zuwanderungspolitik). Da alle Faktoren individuell wahrgenommen und bewertet werden, berücksichtigt das Modell zusätzlich <b>persönliche Faktoren</b> (Alter, Ressourcen, Lebenslage, Bindung an Familie). Erst wenn die positiven Erwartungen am Zielort die Nachteile und Hindernisse überwiegen, kommt es zur Migration.
+  </details>
+  <details><summary>Wenden Sie das Modell auf Dambar Rai an.</summary>
+    <b>Push (Nepal/Ilam):</b> kaum Jobs außer Tee und Landwirtschaft, geringe Einkommen, früher Tod des Vaters → Schule/College abgebrochen, Verantwortung für Familie. <b>Pull (Katar):</b> Arbeitsplätze (Fahrer), Lohn ca. 2.000 Rial/Monat (viel mehr als in Nepal), Möglichkeit, Geld zu sparen und nach Hause zu schicken (Haus bauen, Schule der Tochter). <b>Hindernisse:</b> Entfernung (45 Std. Reise), Kosten für Führerschein/Vermittlung, Trennung von der Familie, Kafala-System. <b>Persönliche Faktoren:</b> junger Mann, Familienvater, Verantwortungsgefühl, Netzwerk (viele Nepalesen gehen ins Ausland – „ich habe mich angeschlossen“).
+  </details>
+</section>
+
+<!-- KATAR -->
+<section id="katar">
+  <h2>🏗️ Arbeitsmigration am Beispiel Katar</h2>
+  <div class="grid2">
+    <div class="kpi"><b>≈ 65 %</b>Anteil der Migranten an der Gesamtbevölkerung Katars (2017, UN DESA)</div>
+    <div class="kpi"><b>≈ 2 Mio.</b>Arbeitsmigranten – sie stellen den Großteil der Erwerbsbevölkerung</div>
+    <div class="kpi"><b>88,4 %</b>VAE haben den höchsten Migrantenanteil der Golfstaaten (2017)</div>
+    <div class="kpi"><b>≥ 80 %</b>der Staatseinnahmen der Golf-Ölstaaten sind Renteneinkünfte (v. a. Öl und Gas)</div>
+  </div>
+
+  <h3>Warum arbeiten so viele Migranten in Katar?</h3>
+  <div class="card">
+    <table>
+      <tr><th>Seite Katar (Nachfrage)</th><th>Seite Herkunftsländer (Angebot)</th></tr>
+      <tr><td>
+        <ul>
+          <li>Enormer Reichtum durch Öl- und Gaseinnahmen → riesige Bauprojekte (Stadien, Metro, Hotels für die <b>WM 2022</b>)</li>
+          <li>Kleine einheimische Bevölkerung – viel zu wenige eigene Arbeitskräfte</li>
+          <li><b>Rentenökonomie:</b> Einheimische arbeiten v. a. gut bezahlt im öffentlichen Dienst, kaum in Bau, Pflege, Haushalt, Dienstleistung</li>
+          <li>Ausländische Arbeitskräfte sind <b>billig</b> und durch das Kafala-System <b>leicht kontrollierbar</b></li>
+          <li>Aktive Anwerbepolitik der Golfstaaten</li>
+        </ul>
+      </td><td>
+        <ul>
+          <li>Herkunft v. a. aus <b>Indien, Nepal, Bangladesch, Pakistan, Philippinen, Ägypten, Sri Lanka</b></li>
+          <li>Armut, Arbeitslosigkeit, geringe Löhne, wenig Perspektiven</li>
+          <li>Lohngefälle: Dambar Rai verdient 2.000 Rial, schickt fast alles nach Hause</li>
+          <li><b>Vermittlungsagenturen</b> werben mit hohen Löhnen (Wegbereiter)</li>
+          <li>Gezielte Emigrationspolitik mancher Staaten (z. B. <b>Philippinen</b>) wegen der Rücküberweisungen</li>
+        </ul>
+      </td></tr>
+    </table>
+    <p class="small"><b>Altersstruktur (M4):</b> Die Bevölkerungspyramide ist stark verzerrt – auffälliger <b>Männerüberschuss im Alter von ca. 25–49 Jahren</b>, fast alle im Ausland geboren. Die Einheimischen bilden nur eine kleine, „normal“ aufgebaute Pyramide.</p>
+    <p class="small"><b>Wandel der Herkunftsräume:</b> Bis in die 1980er kamen vor allem <b>arabische</b> Arbeitskräfte. Heute dominieren <b>süd- und südostasiatische</b> Migranten – sie sind billiger, und Arbeitskräfte aus anderen arabischen Staaten galten als politisch riskanter (Sorge vor politischen Forderungen, Nationalismus, später Arabischer Frühling).</p>
+  </div>
+
+  <h3>Das Kafala-System</h3>
+  <div class="card info">
+    <p style="margin-top:0"><b>Kafala</b> (arab. „Bürgschaft“) = Sponsorensystem in den Golfstaaten:</p>
+    <ul>
+      <li>Jeder Arbeitsmigrant braucht einen <b>einheimischen Sponsor (Kafil)</b> – meist den Arbeitgeber.</li>
+      <li>Der Arbeitgeber behält häufig den <b>Pass</b> ein.</li>
+      <li>Er entscheidet, ob der Migrant im Land bleiben, den <b>Arbeitsplatz wechseln</b> oder das <b>Land verlassen</b> darf.</li>
+      <li>Folge: fast <b>völlige Kontrolle</b> des Arbeitgebers → Angst vor Vergeltung, Missbräuche werden selten angezeigt.</li>
+    </ul>
+    <p><b>Typische Probleme:</b> Lohnbetrug / nicht gezahlte Löhne, extrem lange Arbeitszeiten, Hitze auf Baustellen, überfüllte Unterkünfte, hohe <b>Vermittlungsgebühren</b> (ø ca. 1.000 US-$) → Schulden → Zwangslage („moderne Sklaverei“).</p>
+    <p><b>Reformen:</b> Katar kündigte 2017 an, das System abzuschaffen; 2019/2020 wurden ein Mindestlohn und das Recht auf Jobwechsel/Ausreise ohne Zustimmung des Arbeitgebers eingeführt. Laut Menschenrechtsorganisationen behalten Arbeitgeber aber <b>faktisch</b> weiter viel Kontrolle – die Umsetzung ist lückenhaft.</p>
+  </div>
+
+  <h3>Die Rentenökonomie (Rentierstaat)</h3>
+  <div class="card info">
+    <ul>
+      <li><b>Rente</b> = „Einkommen als Geschenk der Natur“: Einnahmen, für die keine eigene produktive Leistung nötig ist (hier Öl- und Gasexporte).</li>
+      <li>Golf-Ölstaaten erzielen <b>mind. 80 %</b> ihrer direkten Staatseinnahmen aus Renten.</li>
+      <li>Der Staat verteilt den Reichtum an seine Bürger: gut bezahlte Jobs im <b>öffentlichen Sektor</b>, Zuschüsse, kostenlose Dienstleistungen, keine Steuern.</li>
+      <li>Im Gegenzug <b>verzichten</b> die Staatsangehörigen auf <b>politische Mitbestimmung</b> → „Rentenmentalität“: Regierung = Versorger, nicht Volksvertretung.</li>
+      <li><b>Bezug zur Zuwanderung:</b> Einheimische meiden harte/schlecht bezahlte Arbeit in der Privatwirtschaft → diese Jobs übernehmen Arbeitsmigranten. Ohne Millionen Arbeitsmigranten wäre die Entwicklung der Ölstaaten <b>nicht denkbar</b> gewesen.</li>
+    </ul>
+  </div>
+
+  <h2>Klausurfragen zum Aufdecken</h2>
+  <details><summary>Kennzeichnen Sie die Arbeitsbedingungen für Migranten in Katar.</summary>
+    Kafala-System mit Sponsorpflicht, Passabgabe und weitgehender Kontrolle durch den Arbeitgeber (Jobwechsel, Ausreise); hohe Vermittlungsgebühren und Verschuldung; Lohnbetrug und verspätete Zahlungen; lange Arbeitszeiten bei großer Hitze; einfache, überfüllte Unterkünfte; Trennung von den Familien; Angst vor Vergeltung verhindert Beschwerden. Reformen (Mindestlohn, Jobwechsel) existieren, werden aber unzureichend umgesetzt.
+  </details>
+  <details><summary>Erläutern Sie die Altersstruktur der Bevölkerung Katars (M4).</summary>
+    Die Pyramide ist extrem asymmetrisch: großer Überschuss an im Ausland geborenen Männern im erwerbsfähigen Alter (ca. 25–49 Jahre). Ursache ist die gezielte Anwerbung männlicher Arbeitskräfte für Bau und Infrastruktur (WM 2022). Kinder und Ältere fehlen bei den Migranten fast völlig, weil Familiennachzug kaum möglich ist und die Migration temporär angelegt ist. Die einheimische Bevölkerung ist klein und zeigt eine junge, ausgeglichene Struktur.
+  </details>
+  <details><summary>Erläutern Sie die Rolle der Rentenökonomie für die Zuwanderung.</summary>
+    Durch Öl- und Gaseinnahmen kann der Staat Einheimischen gut bezahlte Stellen im öffentlichen Sektor und viele Leistungen bieten. Diese haben daher wenig Anreiz, in der Privatwirtschaft (Bau, Haushalt, Dienstleistung) zu arbeiten. Gleichzeitig ermöglichen die Renteneinnahmen riesige Investitionen (Infrastruktur, Stadien). Die so entstehende Nachfrage nach Arbeitskräften wird durch billige ausländische Arbeitsmigranten gedeckt.
+  </details>
+  <details><summary>Nehmen Sie Stellung: Sollte in einem Staat wie Katar ein Großereignis wie eine Fußball-WM stattfinden?</summary>
+    <b>Pro:</b> internationale Aufmerksamkeit erzeugt Reformdruck (Mindestlohn, Kafala-Reformen); Arbeitsplätze und Einkommen für Migranten und deren Familien; Sport verbindet Kulturen. <b>Contra:</b> Menschenrechtsverletzungen und Todesfälle auf Baustellen; Ausbeutung durch Kafala; Reformen oft nur auf dem Papier; „Sportswashing“; ökologische Probleme. <b>Urteil:</b> eigene, begründete Position – z. B. nur mit verbindlichen, kontrollierten Arbeitsstandards.
+  </details>
+</section>
+
+<!-- ENTWICKLUNG -->
+<section id="entwicklung">
+  <h2>💸 Migration als Entwicklungschance?</h2>
+  <div class="grid2">
+    <div class="kpi"><b>Indien</b>größter Empfänger von Rücküberweisungen weltweit (2017: ca. 69 Mrd. US-$)</div>
+    <div class="kpi"><b>Tonga, Kirgisistan, Haiti, Nepal …</b>Rücküberweisungen machen dort über ein Viertel des BIP aus (2017)</div>
+    <div class="kpi"><b>&gt; ODA</b>Rücküberweisungen sind deutlich höher als die öffentliche Entwicklungshilfe</div>
+    <div class="kpi"><b>+10 % → −3,5 %</b>Steigen Rücküberweisungen um ein Zehntel, sinkt die Armutslücke um ca. 3,5 % (Studie, 77 Länder)</div>
+  </div>
+
+  <h3>Mögliche Auswirkungen auf die Herkunftsländer</h3>
+  <div class="card">
+    <table>
+      <tr><th style="background:var(--green-l)">Chancen ✅</th><th style="background:var(--red-l)">Risiken ❌</th></tr>
+      <tr><td><ul>
+        <li><b>Rücküberweisungen</b> sichern Familien: Bildung, Gesundheit, Kaufkraft, Lebensstandard</li>
+        <li>Kapital für Investitionen (Haus, Maschinen, kleines Geschäft)</li>
+        <li>Entlastung des Arbeitsmarktes (weniger Arbeitslosigkeit)</li>
+        <li><b>Brain Gain</b> durch Rückkehrer mit Wissen, Kapital und Ideen</li>
+        <li><b>Diaspora</b> als Brücke: Handel, Kapital- und Technologietransfer</li>
+        <li>Zirkuläre Migration als „Win-win-Option“</li>
+      </ul></td><td><ul>
+        <li><b>Brain Drain</b>: Abwanderung von Ärzten, Pflegekräften, IT-Fachleuten → Versorgungslücken</li>
+        <li>Investitionen in Ausbildung gehen verloren („Wertetransfer von Süd nach Nord“)</li>
+        <li>Geld fließt v. a. in <b>Konsum</b>, selten in produktive Investitionen</li>
+        <li>Steigende Preise vor Ort → Nachteile für Familien ohne Migranten</li>
+        <li><b>Abhängigkeit</b> von Rücküberweisungen, Fehlanreiz zur ständigen Entsendung</li>
+        <li>Familien werden getrennt; Ausbeutung der Migranten im Ausland</li>
+      </ul></td></tr>
+    </table>
+    <p class="small"><b>Ergebnis der Wissenschaft (M7):</b> Ob Migration Entwicklung fördert, hängt von den <b>Rahmenbedingungen</b> ab. Positive Effekte sind am größten, wo es günstige Bedingungen gibt (Grundversorgung, funktionierende Märkte, wenig Ungleichheit). In autoritären, instabilen Staaten ohne soziale Sicherung überwiegen eher negative Effekte.</p>
+  </div>
+
+  <h3>Beispiel Philippinen – gezielte Emigrationspolitik</h3>
+  <div class="card info">
+    Seit 1974 fördert der Staat mit dem <b>Overseas Employment Program</b> temporäre Arbeitsmigration (anfangs v. a. in den Nahen Osten). Ziele: Arbeitslosigkeit senken und <b>Devisen</b> durch Rücküberweisungen gewinnen. Später kamen Schutzmaßnahmen hinzu: vorbereitende Kurse, Aufklärung über Rechte, ein Ausweis mit Bankkonto für günstige Überweisungen. Hauptzielländer: Saudi-Arabien, Kuwait und andere Golfstaaten.
+  </div>
+
+  <h2>Klausurfragen zum Aufdecken</h2>
+  <details><summary>Beschreiben Sie die Bedeutung der Rücküberweisungen (M1, M2, M4, M6).</summary>
+    Rücküberweisungen sind seit 1990 stark gestiegen und übertreffen die öffentliche Entwicklungshilfe deutlich. Größte Empfänger in absoluten Zahlen sind Indien, China, die Philippinen und Mexiko; relativ zum BIP sind kleine/arme Staaten wie Tonga, Kirgisistan, Haiti, Tadschikistan und Nepal am stärksten abhängig. Von der Arabischen Halbinsel fließen besonders große Summen nach Indien, Pakistan, Ägypten, Bangladesch und auf die Philippinen. Sie sichern Konsum, Bildung und Gesundheit der Familien, werden aber selten produktiv investiert.
+  </details>
+  <details><summary>Entwickeln Sie ein Wirkungsschema zu den Folgen des Verlustes von Ärzten und Pflegekräften.</summary>
+    Abwanderung von Ärzten/Pflegekräften → weniger medizinisches Personal → längere Wartezeiten, schlechtere Versorgung v. a. auf dem Land → höhere Kinder- und Müttersterblichkeit, mehr Krankheit → weniger Arbeitsfähigkeit und Einkommen → schwächere Wirtschaft und geringere Steuereinnahmen → weniger Geld für Ausbildung und Gesundheitswesen → weitere Abwanderung (Teufelskreis). Gegeneffekte: Rücküberweisungen, mögliche Rückkehr (Brain Gain).
+  </details>
+  <details><summary>„Diasporagemeinden können eine Brückenfunktion beim Aufbau von Handelsbeziehungen, Kapitaltransfer und Technologie zukommen.“ Erläutern Sie.</summary>
+    Eine <b>Diaspora</b> ist eine Gemeinschaft von Migranten (und ihren Nachkommen), die außerhalb ihres Herkunftslandes lebt, aber mit ihm verbunden bleibt. Sie kennt beide Länder, Sprachen und Märkte, kann Geschäftskontakte vermitteln, investiert Kapital im Herkunftsland, gibt Wissen und Technologie weiter (z. B. indische IT-Fachkräfte in den USA, die Firmen in Indien gründen) und baut Vertrauen zwischen Handelspartnern auf.
+  </details>
+  <details><summary>Erläutern Sie: Migration als „strukturelle Lösung für die Summe individueller Probleme“ oder „individuelle Lösung struktureller Probleme“?</summary>
+    <b>Individuelle Lösung struktureller Probleme:</b> Einzelne fliehen vor Armut, Arbeitslosigkeit, schlechter Regierungsführung – die Ursachen im Land bleiben bestehen (Ausdruck von Unterentwicklung). <b>Strukturelle Lösung:</b> Viele individuelle Migrationen summieren sich zu einem Faktor, der das Land verändert – über Rücküberweisungen, Brain Gain und Diaspora kann Entwicklung angestoßen werden. Welche Perspektive zutrifft, hängt von den Rahmenbedingungen im Herkunftsland ab.
+  </details>
+</section>
+
+<!-- EUROPA -->
+<section id="europa">
+  <h2>🇪🇺 Europas Grenzen</h2>
+  <div class="card info">
+    <p style="margin-top:0">Die EU ist ein begehrtes Ziel, denn zwischen ihr und den Nachbarregionen besteht ein großes <b>Wohlstands-, Sicherheits- und Entwicklungsgefälle</b>. Kriege und Krisen haben große Fluchtbewegungen ausgelöst. Im Inneren herrscht <b>Freizügigkeit</b>, nach außen wird die Grenze stark gesichert – gleichzeitig wirbt die EU um <b>„erwünschte“ Zuwanderer</b> (Fachkräfte).</p>
+  </div>
+
+  <h3>Der Schengen-Raum</h3>
+  <div class="card">
+    <ul>
+      <li>Benannt nach dem <b>1985</b> im luxemburgischen Ort <b>Schengen</b> geschlossenen Abkommen.</li>
+      <li>Zwischen den Mitgliedstaaten (fast alle EU-Länder sowie Schweiz, Norwegen, Island, Liechtenstein) gibt es grundsätzlich <b>keine Personenkontrollen an den Binnengrenzen</b>.</li>
+      <li>Dafür gibt es eine <b>gemeinsame Außengrenze</b>, die gemeinsam geschützt wird.</li>
+      <li>Davon zu unterscheiden: <b>Arbeitnehmerfreizügigkeit</b> in der EU = Recht, in jedem Mitgliedstaat zu leben und zu arbeiten und wie Einheimische behandelt zu werden – eine der <b>vier Grundfreiheiten</b> des Binnenmarktes (Personen, Waren, Dienstleistungen, Kapital).</li>
+      <li class="small">Aktuell: Einige Staaten (u. a. Deutschland) haben zeitweise wieder Kontrollen an ihren Binnengrenzen eingeführt.</li>
+    </ul>
+  </div>
+
+  <h3>Maßnahmen der EU zur Begrenzung irregulärer Zuwanderung</h3>
+  <div class="card">
+    <table>
+      <tr><th>Maßnahme</th><th>Erklärung</th></tr>
+      <tr><td><b>Grenzsicherung / Frontex</b></td><td>Europäische Agentur für die Grenz- und Küstenwache; Patrouillen im Mittelmeer und an Landgrenzen, Zäune, Überwachungstechnik.</td></tr>
+      <tr><td><b>Externalisierung</b> („Vorverlagerung“)</td><td>Grenzschutz wird in Transit- und Herkunftsländer verlegt: Abkommen z. B. mit der <b>Türkei (2016)</b>, Libyen, Tunesien, Marokko, Niger; Ausbildung von Grenzpolizei, Internierungslager.</td></tr>
+      <tr><td><b>Entwicklungshilfe mit Bedingungen</b></td><td>Geld für Afrika wird an Rücknahme von Migranten und Grenzkontrollen geknüpft – Kritik: Druckmittel gegenüber armen Staaten.</td></tr>
+      <tr><td><b>Hotspot-Zentren</b></td><td>Registrierungszentren an den Küsten Griechenlands und Italiens; Asylsuchende werden registriert, sortiert, teils zurückgeschickt.</td></tr>
+      <tr><td><b>Gemeinsames Asylsystem (GEAS)</b></td><td>Reform seit 12.06.2026 in Kraft: mehr Asyl-<b>Grenzverfahren</b> an den Außengrenzen, Screening, Solidaritätsmechanismus zur Verteilung. Kritik: Verschärfung des Asylrechts.</td></tr>
+      <tr><td><b>„Migrationsmanagement“ / legale Wege</b></td><td><b>Blaue Karte EU</b> für Hochqualifizierte (niedrigere Gehaltsgrenze, Familie darf sofort arbeiten); Arbeitserlaubnis für Bildungsausländer.</td></tr>
+    </table>
+    <p class="small"><b>Folgen:</b> Migranten weichen auf gefährlichere Routen aus. Von den UN registriert: 2014–2020 über 17.000 Tote und Vermisste allein auf der <b>zentralen Mittelmeerroute</b>. Hauptstreitpunkt in der EU: die <b>gerechte Verteilung</b> der Asylsuchenden.</p>
+  </div>
+
+  <h3>Kennzeichen des europäischen Migrationsgeschehens (M5)</h3>
+  <div class="card">
+    <ul>
+      <li><b>Nachbarstaaten</b> als Herkunft (Skandinavien, Polen, Tschechien, Österreich)</li>
+      <li><b>Historische, kulturelle, sprachliche</b> Verbindungen (Südamerika → Spanien/Portugal; Rumänien → Italien/Spanien)</li>
+      <li>Zuwanderung aus <b>ehemaligen Kolonien</b> (Großbritannien, Frankreich)</li>
+      <li><b>Migrantennetzwerke</b> durch Gastarbeiter und Familiennachzug (Mitteleuropa, z. B. Türkei → Deutschland)</li>
+      <li>Zuwanderung aus <b>Osteuropa</b> nach Fall des Eisernen Vorhangs und EU-Osterweiterung</li>
+    </ul>
+  </div>
+
+  <h2>Klausurfragen zum Aufdecken</h2>
+  <details><summary>Beschreiben Sie die Maßnahmen der EU und beurteilen Sie, ob sie ungewollte Zuwanderung dauerhaft begrenzen.</summary>
+    Maßnahmen: Frontex, Grenzzäune, Kooperation mit Transitstaaten (Türkei, Libyen), Hotspots, an Bedingungen geknüpfte Entwicklungshilfe, GEAS-Grenzverfahren. <b>Beurteilung:</b> Kurzfristig sinken Ankunftszahlen (z. B. nach dem Türkei-Abkommen). Ursachen (Krieg, Armut, Klimawandel) werden aber nicht beseitigt; Migranten nutzen gefährlichere Routen (viele Tote im Mittelmeer); Abhängigkeit von autoritären Partnern; Menschenrechtsprobleme. Dauerhaft wirksam wären eher Fluchtursachenbekämpfung und legale Zuwanderungswege.
+  </details>
+  <details><summary>Erläutern Sie die Wanderungsbilanz Deutschlands (M8).</summary>
+    Anfang der 1990er hohe Zuzüge (Spätaussiedler, Asylbewerber nach Ende des Ost-West-Konflikts, Jugoslawienkriege). Bis Mitte der 2000er Rückgang, um 2008/09 kurzzeitig sogar mehr Fortzüge. Ab 2010 starker Anstieg (EU-Binnenmigration aus Ost- und Südeuropa nach Osterweiterung und Eurokrise), Höhepunkt 2015 durch Fluchtmigration (Syrien). Danach Rückgang, aber weiterhin Wanderungsgewinn. Gleichzeitig wandern auch viele hochqualifizierte Deutsche (oft temporär) aus → eher „Brain Circulation“ als Brain Drain.
+  </details>
+</section>
+
+<!-- LÜCKENTEXT -->
+<section id="lueckentext">
+  <h2>✏️ Lückentext: Das Wichtigste in Kürze</h2>
+  <div class="card">
+    <p class="small" style="margin-top:0">Wähle die richtigen Begriffe aus der Liste. Groß-/Kleinschreibung ist egal.</p>
+    <p class="small"><b>Begriffe:</b> <span id="ltWords"></span></p>
+    <div class="lt" id="lt"></div>
+    <div class="row" style="margin-top:12px">
+      <button class="btn" id="ltCheck">Prüfen</button>
+      <button class="btn sec" id="ltShow">Lösung zeigen</button>
+      <button class="btn sec" id="ltReset">Zurücksetzen</button>
+      <span class="score" id="ltScore"></span>
+    </div>
+  </div>
+</section>
+
+<!-- TEST -->
+<section id="test">
+  <h2>🎯 Abschlusstest</h2>
+  <div class="card">
+    <div class="row" style="justify-content:space-between">
+      <span class="score" id="tScore">0 / 0</span>
+      <button class="btn sec" id="tNew">Neuer Test (15 Fragen)</button>
+    </div>
+    <div class="bar"><div id="tBar"></div></div>
+    <div id="tq"></div>
+    <div id="tEnd"></div>
+  </div>
+</section>
+
+</main>
+<footer>Klausurtraining Q1 Erdkunde · Internationale Migration · Grundlage: Diercke Praxis, Kap. VI (S. 124–133, 142)</footer>
+
+<script>
+/* ---------- Navigation ---------- */
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));
+  document.querySelectorAll('section').forEach(x=>x.classList.remove('active'));
+  b.classList.add('active'); document.getElementById(b.dataset.s).classList.add('active');
+  window.scrollTo({top:0,behavior:'smooth'}); updateProgress();
+});
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const results={};
+function updateProgress(){
+  const k=Object.keys(results);
+  document.getElementById('progress').innerHTML = k.length? k.map(n=>`<div>${n}: <b>${results[n]}</b></div>`).join('') : 'Noch keine Tests gemacht.';
+}
+
+/* ---------- Begriffe ---------- */
+const TERMS=[
+ ["Migration","Dauerhafte oder längerfristige Verlagerung des Wohnsitzes von Menschen – über Staatsgrenzen hinweg (internationale Migration) oder innerhalb eines Landes (Binnenmigration).","Ein Student zieht für eine Stelle von Paderborn nach München = Binnenmigration."],
+ ["Internationale Migration","Wanderung über Staatsgrenzen hinweg. Sie besteht aus zwei Prozessen: Auswanderung (Emigration) und Einwanderung (Immigration).","Weltweit ca. 272 Mio. internationale Migranten (2019) ≈ 3,5 % der Weltbevölkerung."],
+ ["Emigration","Auswanderung – Verlassen des Herkunftslandes (aus Sicht des Herkunftslandes).","Nepal ist ein Emigrationsland."],
+ ["Immigration","Einwanderung – Zuzug in ein Zielland (aus Sicht des Ziellandes).","Katar ist ein Immigrationsland."],
+ ["Binnenmigration","Wanderung innerhalb eines Staates, z. B. Land-Stadt-Wanderung.","Landflucht in Entwicklungsländern."],
+ ["Flucht","Erzwungene Migration aufgrund von Krieg, Verfolgung, Menschenrechtsverletzungen oder Umweltkatastrophen. Binnenvertriebene fliehen innerhalb ihres Landes.","Die meisten Flüchtlinge lebten 2019 in der Türkei (3,8 Mio.)."],
+ ["Arbeitsmigration","Wanderung mit dem Ziel, im Zielland eine Arbeit aufzunehmen und Einkommen zu erzielen – oft temporär und mit Rücküberweisungen an die Familie verbunden.","Nepalesische Bauarbeiter in Katar; früher „Gastarbeiter“ in Deutschland."],
+ ["Push-Faktoren","Faktoren, die Menschen aus ihrem Herkunftsgebiet abstoßen (−).","Arbeitslosigkeit, Armut, Krieg, Dürre, Verfolgung."],
+ ["Pull-Faktoren","Faktoren, die Menschen in ein Zielgebiet anziehen (+).","Arbeitsplätze, hohe Löhne, Sicherheit, Bildungschancen."],
+ ["Intervenierende Hindernisse","Hürden zwischen Herkunfts- und Zielgebiet, die eine Wanderung erschweren.","Entfernung, Reisekosten, Visa, Grenzzäune, Vermittlungsgebühren."],
+ ["Persönliche Faktoren","Individuelle Merkmale, die beeinflussen, wie Push-/Pull-Faktoren bewertet werden.","Alter, Risikobereitschaft, Geld, Bildung, Bindung an Familie."],
+ ["Wegbereiter","Akteure, die Migration erleichtern oder auslösen.","Vermittlungsagenturen, Schleuser, Verwandte im Ausland (soziale Netzwerke)."],
+ ["Brain Drain","Abwanderung von gut ausgebildeten, hochqualifizierten Menschen aus ihrem Herkunftsland – das Land verliert Humankapital und die Investitionen in ihre Ausbildung.","Ärzte und Pflegekräfte verlassen Länder südlich der Sahara → Versorgungslücken."],
+ ["Brain Gain","Gewinn an Wissen und Qualifikation: für das Zielland durch Zuwanderung von Fachkräften – für das Herkunftsland durch Rückkehrer mit neuen Kompetenzen, Kapital und Ideen.","Indische IT-Fachleute kehren aus den USA zurück und gründen Firmen."],
+ ["Brain Circulation","Hochqualifizierte wandern zeitweise ins Ausland und kehren zurück oder pendeln – Wissen zirkuliert, statt verloren zu gehen.","Deutsche Wissenschaftler forschen einige Jahre im Ausland und kehren zurück."],
+ ["Rücküberweisungen (Remissen)","Geld, das Migranten aus dem Zielland an ihre Familien im Herkunftsland schicken. Weltweit deutlich mehr als die öffentliche Entwicklungshilfe.","Dambar Rai schickt monatlich ca. 450 € von Katar nach Nepal. Indien ist der größte Empfänger."],
+ ["Diaspora","Gemeinschaft von Menschen, die (oft über Generationen) außerhalb ihres Herkunftslandes leben, aber kulturell und emotional mit ihm verbunden bleiben. Kann als „Brücke“ für Handel, Kapital und Technologie wirken.","Indische Diaspora in den Golfstaaten und den USA; türkische Diaspora in Deutschland."],
+ ["Zirkuläre Migration","Wiederholte, zeitlich begrenzte Wanderung zwischen Herkunfts- und Zielland mit Rückkehr – gilt als mögliche „Win-win-Option“.","Saisonarbeiter, befristete Arbeitsverträge in den Golfstaaten."],
+ ["Kafala-System","Sponsorensystem in den Golfstaaten: Jeder Arbeitsmigrant braucht einen einheimischen Bürgen (meist Arbeitgeber), der über Aufenthalt, Jobwechsel und Ausreise entscheidet und oft den Pass einbehält.","Führt zu Abhängigkeit und Ausbeutung; Reformen in Katar ab 2019/20."],
+ ["Rentenökonomie","Wirtschaft, in der der Staat seine Einnahmen überwiegend aus „Renten“ – Einkommen ohne eigene produktive Leistung, z. B. Öl- und Gasexporten – bezieht (in den Golfstaaten ≥ 80 %).","Katar finanziert damit Staatsjobs, Zuschüsse und Großprojekte."],
+ ["Rentenmentalität","Haltung in Rentierstaaten: Die Bürger sehen den Staat als Versorger und verzichten im Gegenzug für Wohlstand auf politische Mitbestimmung.","Einheimische Kataris arbeiten v. a. im gut bezahlten öffentlichen Dienst."],
+ ["Schengen-Raum","Gebiet ohne Personenkontrollen an den Binnengrenzen, benannt nach dem Abkommen von Schengen (Luxemburg, 1985); dafür gemeinsame Außengrenze.","Fast alle EU-Staaten sowie Schweiz, Norwegen, Island, Liechtenstein."],
+ ["Arbeitnehmerfreizügigkeit","Recht von EU-Bürgern, in jedem EU-Staat zu wohnen und zu arbeiten und wie Einheimische behandelt zu werden – eine der vier Grundfreiheiten des Binnenmarktes.","Eine Polin arbeitet als Pflegekraft in Deutschland."],
+ ["Frontex","Europäische Agentur für die Grenz- und Küstenwache; unterstützt die Sicherung der EU-Außengrenzen.","Patrouillen im Mittelmeer."],
+ ["Externalisierung","„Vorverlagerung“ des EU-Grenzschutzes in Transit- und Herkunftsländer durch Abkommen, Ausbildung und Geldzahlungen.","EU-Türkei-Abkommen 2016; Kooperation mit Libyen."],
+ ["Irreguläre Migration","Einreise oder Aufenthalt ohne die erforderlichen Papiere/Erlaubnisse.","Überfahrt mit Schlauchbooten über das Mittelmeer."],
+ ["Blaue Karte EU","Aufenthaltstitel für Hochqualifizierte aus Drittstaaten mit Hochschulabschluss und Jobangebot – Teil der Werbung um „kluge Köpfe“.","Ein indischer Ingenieur erhält eine Stelle in Stuttgart."],
+];
+let fcOrder=[...TERMS.keys()], fcI=0, fcRev=false;
+const fc=document.getElementById('fc');
+function fcRender(){const t=TERMS[fcOrder[fcI]];fc.classList.remove('flip');
+  const front=fcRev?`<span style="font-size:1rem;font-weight:400;color:#1f2a24">${t[1]}</span>`:t[0];
+  const back=fcRev?`<b style="font-size:1.3rem;color:var(--green)">${t[0]}</b><div class="ex">Beispiel: ${t[2]}</div>`:`<b>${t[0]}</b><div style="margin-top:6px">${t[1]}</div><div class="ex">Beispiel: ${t[2]}</div>`;
+  setTimeout(()=>{document.getElementById('fcFront').innerHTML=front;document.getElementById('fcBack').innerHTML=back},150);
+  document.getElementById('fcCount').textContent=`${fcI+1} / ${TERMS.length}`;}
+fc.onclick=()=>fc.classList.toggle('flip');
+document.getElementById('fcNext').onclick=()=>{fcI=(fcI+1)%TERMS.length;fcRender()};
+document.getElementById('fcPrev').onclick=()=>{fcI=(fcI-1+TERMS.length)%TERMS.length;fcRender()};
+document.getElementById('fcShuffle').onclick=()=>{fcOrder=shuffle(fcOrder);fcI=0;fcRender()};
+document.getElementById('fcMode').onclick=e=>{fcRev=!fcRev;e.target.textContent=fcRev?'Begriff zuerst':'Rückseite zuerst';fcRender()};
+fcRender();
+
+/* ---------- Generic MC renderer ---------- */
+function renderMC(container, qs, scoreEl, barEl, name, onDone){
+  let answered=0, right=0; container.innerHTML='';
+  qs.forEach((q,qi)=>{
+    const d=document.createElement('div');d.className='card q';
+    d.innerHTML=`<div class="qt">${qi+1}. ${q.q}</div>`;
+    const opts=shuffle(q.o.map((t,i)=>({t,i})));
+    opts.forEach(o=>{const b=document.createElement('button');b.className='opt';b.innerHTML=o.t;
+      b.onclick=()=>{d.querySelectorAll('.opt').forEach(x=>x.disabled=true);
+        if(o.i===q.a){b.classList.add('right');right++}else{b.classList.add('wrong');d.querySelectorAll('.opt').forEach(x=>{if(x.innerHTML===q.o[q.a])x.classList.add('right')})}
+        answered++;ex.classList.add('show');
+        scoreEl.textContent=`${right} / ${answered}`;barEl.style.width=(answered/qs.length*100)+'%';
+        if(answered===qs.length){results[name]=`${right} / ${qs.length}`;updateProgress();onDone&&onDone(right,qs.length)}};
+      d.appendChild(b)});
+    const ex=document.createElement('div');ex.className='expl';ex.innerHTML='💡 '+q.e;d.appendChild(ex);
+    container.appendChild(d)});
+  scoreEl.textContent='0 / 0';barEl.style.width='0';
+}
+
+/* Begriffs-Quiz: aus Definitionen generiert */
+function newBQ(){
+  const pick=shuffle(TERMS).slice(0,10);
+  const qs=pick.map(t=>{const wrong=shuffle(TERMS.filter(x=>x[0]!==t[0])).slice(0,3).map(x=>x[0]);
+    return {q:t[1],o:[t[0],...wrong],a:0,e:`<b>${t[0]}</b> – Beispiel: ${t[2]}`}});
+  renderMC(document.getElementById('bq'),qs,document.getElementById('bqScore'),document.getElementById('bqBar'),'Begriffs-Quiz');
+}
+document.getElementById('bqNew').onclick=newBQ; newBQ();
+
+/* ---------- Sortierspiel ---------- */
+const SG=[
+ ["Kaum Jobs außer Tee und Landwirtschaft","push"],["Geringe Einkommen in Nepal","push"],["Vater früh gestorben – Familie muss versorgt werden","push"],["Schlechte Zukunftsperspektiven für die Kinder","push"],["Armut, Arbeitslosigkeit","push"],["Bürgerkrieg, Verfolgung","push"],
+ ["Lohn von 2.000 Rial im Monat","pull"],["Viele Arbeitsplätze auf WM-Baustellen","pull"],["Aktive Anwerbung durch Golfstaaten","pull"],["Möglichkeit, Geld nach Hause zu schicken","pull"],["Sicherheit, politische Stabilität","pull"],
+ ["Hohe Vermittlungsgebühren (ø 1.000 US-$)","hind"],["45 Stunden Reise nach Ilam","hind"],["Restriktive Einwanderungspolitik / Visa","hind"],["Sprachbarrieren","hind"],
+ ["Junges Alter und Risikobereitschaft","pers"],["Emotionale Bindung an Frau und Tochter","pers"],["Verfügbare Ersparnisse und Bildung","pers"],["Freunde aus dem Dorf arbeiten schon im Ausland","pers"]
+];
+const BIN_N={push:'Push-Faktor',pull:'Pull-Faktor',hind:'Intervenierendes Hindernis',pers:'Persönlicher Faktor'};
+let sgSel=null, sgRight=0, sgDone=0;
+function sgInit(){sgSel=null;sgRight=0;sgDone=0;const c=document.getElementById('sgChips');c.innerHTML='';
+  document.querySelectorAll('.bin>div').forEach(b=>b.innerHTML='');document.getElementById('sgMsg').textContent='';
+  document.getElementById('sgScore').textContent='0 richtig';
+  shuffle(SG).forEach(([t,k])=>{const s=document.createElement('span');s.className='chip';s.textContent=t;s.dataset.k=k;
+    s.onclick=()=>{document.querySelectorAll('.chip').forEach(x=>x.classList.remove('sel'));s.classList.add('sel');sgSel=s};c.appendChild(s)});}
+document.querySelectorAll('.bin').forEach(b=>b.onclick=()=>{if(!sgSel)return;
+  const ok=sgSel.dataset.k===b.dataset.bin;const p=document.createElement('span');p.className='placed '+(ok?'ok':'no');
+  p.textContent=(ok?'✓ ':'✗ ')+sgSel.textContent;b.querySelector('div').appendChild(p);
+  document.getElementById('sgMsg').innerHTML=ok?'✅ Richtig!':`❌ „${sgSel.textContent}“ ist ein <b>${BIN_N[sgSel.dataset.k]}</b>.`;
+  if(ok)sgRight++;sgDone++;sgSel.remove();sgSel=null;
+  document.getElementById('sgScore').textContent=`${sgRight} richtig von ${sgDone}`;
+  if(sgDone===SG.length){results['Push-Pull-Zuordnung']=`${sgRight} / ${SG.length}`;updateProgress();document.getElementById('sgMsg').innerHTML+=` 🎉 Fertig: ${sgRight} von ${SG.length} richtig.`}});
+document.getElementById('sgReset').onclick=sgInit; sgInit();
+
+/* ---------- Lückentext ---------- */
+const LT=`Ursachen von Migration lassen sich durch [Push]- und [Pull]-Faktoren beschreiben. Dies sind einerseits Faktoren, die für das Abwandern von Menschen aus ihrer Heimat verantwortlich sind, und andererseits Faktoren, die zu einem Ziel hinziehen. Zur Erklärung von Migrationsbewegungen spielen auch „[Wegbereiter]“ wie Schleuser, [Vermittlungsagenturen] oder Verwandte im Ausland als soziale [Netzwerke] eine wichtige Rolle.<br><br>Das Beispiel der [Golfstaaten], die den weltweit größten Anteil an Migranten aufweisen und aktive [Anwerbepolitik] betreiben, zeigt, welche Rolle Migranten für die Zielländer spielen können: Wirtschaft und Gesellschaft der reichen [Ölstaaten] sind von ausländischen Arbeitskräften abhängig. Ihre Einnahmen stammen überwiegend aus Öl und Gas – man spricht von einer [Rentenökonomie]. Arbeitsmigranten sind über das [Kafala]-System stark von ihrem Arbeitgeber abhängig und arbeiten oft unter ausbeuterischen Bedingungen.<br><br>Für die Herkunftsländer sind die [Rücküberweisungen] der Migranten eine wichtige Einnahmequelle. Wandern jedoch vor allem Hochqualifizierte ab, spricht man von [Brain Drain]; kehren sie mit neuem Wissen zurück, entsteht [Brain Gain]. Gemeinschaften von Migranten im Ausland, die mit ihrem Herkunftsland verbunden bleiben, nennt man [Diaspora].<br><br>Immer mehr Menschen suchen den Weg nach [Europa] und treffen dabei auf verstärkte Grenzbefestigungen. Zu den Nachbarregionen besteht oft ein großes Wohlstands-, Sicherheits- und [Entwicklungsgefälle]. Innerhalb des [Schengen]-Raums gibt es keine Personenkontrollen an den Binnengrenzen; die Außengrenzen sichert u. a. die Agentur [Frontex].`;
+const ltAns=[];const ltEl=document.getElementById('lt');
+ltEl.innerHTML=LT.replace(/\[([^\]]+)\]/g,(m,w)=>{ltAns.push(w);return `<input class="gap" data-i="${ltAns.length-1}" autocomplete="off" autocapitalize="off" spellcheck="false">`});
+document.getElementById('ltWords').textContent=shuffle(ltAns).join(' · ');
+const norm=s=>s.trim().toLowerCase().replace(/[-\s]/g,'');
+document.getElementById('ltCheck').onclick=()=>{let r=0;ltEl.querySelectorAll('.gap').forEach(g=>{const ok=norm(g.value)===norm(ltAns[g.dataset.i]);g.classList.toggle('ok',ok);g.classList.toggle('no',!ok);if(ok)r++});
+  document.getElementById('ltScore').textContent=`${r} / ${ltAns.length} richtig`;results['Lückentext']=`${r} / ${ltAns.length}`;updateProgress()};
+document.getElementById('ltShow').onclick=()=>ltEl.querySelectorAll('.gap').forEach(g=>{g.value=ltAns[g.dataset.i];g.classList.add('ok');g.classList.remove('no')});
+document.getElementById('ltReset').onclick=()=>{ltEl.querySelectorAll('.gap').forEach(g=>{g.value='';g.classList.remove('ok','no')});document.getElementById('ltScore').textContent=''};
+
+/* ---------- Abschlusstest ---------- */
+const TQ=[
+ {q:"Was versteht man unter „Brain Drain“?",o:["Abwanderung hochqualifizierter Arbeitskräfte aus dem Herkunftsland","Rückkehr von Fachkräften mit neuem Wissen","Zuwanderung gering qualifizierter Arbeitskräfte","Verlust von Arbeitsplätzen durch Digitalisierung"],a:0,e:"Brain Drain = „Abfluss von Gehirnen“: Das Herkunftsland verliert Humankapital und seine Investitionen in die Ausbildung."},
+ {q:"Welche Aussage beschreibt „Brain Gain“ aus Sicht des Herkunftslandes?",o:["Rückkehrer bringen Wissen, Kapital und Kontakte mit","Das Land verliert Ärzte an Europa","Migranten schicken Geld an ihre Familien","Hochqualifizierte bleiben dauerhaft im Ausland"],a:0,e:"Brain Gain entsteht für das Herkunftsland, wenn Migranten mit neuen Kompetenzen zurückkehren (oder über die Diaspora Wissen transferieren)."},
+ {q:"Was sind Rücküberweisungen (Remissen)?",o:["Geldsendungen von Migranten an ihre Familien im Herkunftsland","Entwicklungshilfe der EU an afrikanische Staaten","Rückzahlungen von Vermittlungsgebühren","Steuern, die Migranten im Zielland zahlen"],a:0,e:"Rücküberweisungen übersteigen weltweit deutlich die öffentliche Entwicklungshilfe."},
+ {q:"Was ist eine Diaspora?",o:["Eine Gemeinschaft von Migranten außerhalb ihres Herkunftslandes, die mit diesem verbunden bleibt","Ein Flüchtlingslager an der EU-Außengrenze","Eine Vermittlungsagentur für Arbeitsmigranten","Das Gebiet ohne Binnengrenzkontrollen in Europa"],a:0,e:"Diasporagemeinden können eine Brückenfunktion für Handel, Kapital- und Technologietransfer übernehmen."},
+ {q:"Welche Rolle kann eine Diaspora für die Entwicklung des Herkunftslandes spielen?",o:["Sie kann als Brücke für Handelsbeziehungen, Investitionen und Technologietransfer dienen","Sie verhindert grundsätzlich jede Rückkehr","Sie ersetzt die Regierung des Herkunftslandes","Sie hat keinerlei wirtschaftliche Bedeutung"],a:0,e:"Durch Kenntnisse beider Länder, Netzwerke und Kapital kann die Diaspora Entwicklung anstoßen."},
+ {q:"Welcher Faktor ist ein Pull-Faktor?",o:["Hohe Löhne im Zielland","Bürgerkrieg im Herkunftsland","Dürre und Missernten","Hohe Reisekosten"],a:0,e:"Pull-Faktoren ziehen Menschen in das Zielgebiet. Hohe Reisekosten sind ein intervenierendes Hindernis."},
+ {q:"Welcher Faktor gehört im Modell von Lee zu den intervenierenden Hindernissen?",o:["Restriktive Einwanderungspolitik","Arbeitslosigkeit im Herkunftsland","Sicherheit im Zielland","Alter des Migranten"],a:0,e:"Intervenierende Hindernisse liegen zwischen Herkunfts- und Zielort, z. B. Entfernung, Kosten, Grenzen, Visa."},
+ {q:"Warum berücksichtigt das Push-Pull-Modell zusätzlich persönliche Faktoren?",o:["Weil jeder Mensch die Faktoren individuell wahrnimmt und bewertet","Weil nur reiche Menschen migrieren","Weil Push-Faktoren nicht existieren","Weil Staaten über jede Migration entscheiden"],a:0,e:"Alter, Ressourcen, Lebenslage und emotionale Bindung führen dazu, dass Menschen in gleicher Lage unterschiedlich entscheiden."},
+ {q:"Wie hoch war 2017 etwa der Anteil der Migranten an der Gesamtbevölkerung Katars?",o:["ca. 65 %","ca. 15 %","ca. 37 %","ca. 30 %"],a:0,e:"Laut UN DESA 2017: Katar 65,2 %. Den höchsten Anteil hatten die VAE (88,4 %), den niedrigsten Saudi-Arabien (37,0 %)."},
+ {q:"Was kennzeichnet das Kafala-System?",o:["Der Arbeitgeber als Sponsor entscheidet über Aufenthalt, Jobwechsel und Ausreise","Migranten erhalten nach 5 Jahren automatisch die Staatsbürgerschaft","Alle Arbeitsmigranten sind beim Staat angestellt","Migranten dürfen ihre Familie sofort nachholen"],a:0,e:"Durch das Kafala-System haben Arbeitgeber fast völlige Kontrolle – oft wird der Pass einbehalten."},
+ {q:"Was versteht man unter einer Rentenökonomie?",o:["Der Staat finanziert sich überwiegend aus Einnahmen ohne eigene Produktionsleistung, z. B. Öl- und Gasexporten","Eine Wirtschaft, die v. a. auf Altersrenten beruht","Ein Staat mit hohen Einkommenssteuern","Eine Wirtschaft mit starker Industrieproduktion"],a:0,e:"„Rente“ = Einkommen als Geschenk der Natur. In den Golfstaaten machen Renten mind. 80 % der Staatseinnahmen aus."},
+ {q:"Wie hängt die Rentenökonomie mit der Arbeitsmigration in die Golfstaaten zusammen?",o:["Einheimische arbeiten v. a. im gut bezahlten öffentlichen Dienst, harte und schlecht bezahlte Jobs übernehmen Migranten","Die Renteneinnahmen werden komplett an Migranten ausgezahlt","Migranten zahlen die Renten der Einheimischen","Es gibt keinen Zusammenhang"],a:0,e:"Der Reichtum finanziert Großprojekte und Staatsjobs; die Nachfrage nach Arbeitskräften in der Privatwirtschaft decken Migranten."},
+ {q:"Woher stammen heute die meisten Arbeitsmigranten in den Golfstaaten?",o:["Aus Süd- und Südostasien (z. B. Indien, Bangladesch, Pakistan, Nepal, Philippinen)","Aus Westeuropa","Aus Nordamerika","Überwiegend aus anderen arabischen Golfstaaten"],a:0,e:"Bis in die 1980er kamen v. a. Araber, heute dominieren Asiaten – sie sind billiger und gelten als politisch weniger „riskant“."},
+ {q:"Was zeigt die Bevölkerungspyramide Katars (2017) besonders deutlich?",o:["Einen starken Überschuss an im Ausland geborenen Männern im erwerbsfähigen Alter","Einen hohen Anteil älterer Menschen über 65","Mehr Frauen als Männer","Eine sehr hohe Geburtenrate der Migranten"],a:0,e:"Gezielte Anwerbung männlicher Arbeitskräfte (Bau, WM 2022) verzerrt die Pyramide stark."},
+ {q:"Welches Land praktiziert seit 1974 eine gezielte Emigrationspolitik (Overseas Employment Program)?",o:["Philippinen","Katar","Deutschland","Nepal"],a:0,e:"Ziele: Arbeitslosigkeit senken, Devisen durch Rücküberweisungen gewinnen – später kamen Schutzmaßnahmen für die Migranten hinzu."},
+ {q:"Welches Land war 2017 der größte Empfänger von Rücküberweisungen?",o:["Indien","Deutschland","Tonga","Katar"],a:0,e:"Indien erhielt ca. 69 Mrd. US-$. Gemessen am BIP sind dagegen kleine Länder wie Tonga am stärksten abhängig."},
+ {q:"Welche Aussage ist ein RISIKO von Migration für Herkunftsländer?",o:["Versorgungslücken, weil Ärzte und Pflegekräfte abwandern","Familien können Schulgeld bezahlen","Rückkehrer gründen Unternehmen","Die Arbeitslosigkeit sinkt"],a:0,e:"Brain Drain im Gesundheitswesen ist ein zentrales Risiko, v. a. für Länder südlich der Sahara."},
+ {q:"Wovon hängt laut Forschung (M7) ab, ob Migration ein Land eher fördert oder schwächt?",o:["Von den Rahmenbedingungen im Herkunftsland (Grundversorgung, Märkte, Ungleichheit, politisches System)","Nur von der Höhe der Rücküberweisungen","Allein von der Entfernung zum Zielland","Vom Klima im Zielland"],a:0,e:"Positive Effekte sind dort am größten, wo günstige Entwicklungsbedingungen herrschen."},
+ {q:"Was bedeutet „zirkuläre Migration“?",o:["Wiederholte, zeitlich begrenzte Wanderung mit Rückkehr ins Herkunftsland","Wanderung im Kreis innerhalb einer Stadt","Dauerhafte Auswanderung ohne Rückkehr","Flucht vor Naturkatastrophen"],a:0,e:"Sie gilt als mögliche „Win-win-Option“ für Herkunfts- und Zielländer."},
+ {q:"Was regelt das Schengener Abkommen (1985)?",o:["Wegfall der Personenkontrollen an den Binnengrenzen und gemeinsame Außengrenze","Einführung des Euro","Gründung der UNO","Verteilung von Flüchtlingen nach Quoten"],a:0,e:"Benannt nach dem luxemburgischen Ort Schengen; auch Nicht-EU-Staaten wie Schweiz, Norwegen und Island gehören dazu."},
+ {q:"Die Arbeitnehmerfreizügigkeit in der EU …",o:["… ist eine der vier Grundfreiheiten des Binnenmarktes","… gilt nur für Hochqualifizierte","… wurde 2016 abgeschafft","… gilt auch für alle Bürger aus Drittstaaten"],a:0,e:"EU-Bürger dürfen in jedem Mitgliedstaat leben und arbeiten und werden wie Einheimische behandelt."},
+ {q:"Was ist Frontex?",o:["Die Europäische Agentur für die Grenz- und Küstenwache","Ein Programm für Rücküberweisungen","Ein Arbeitsvisum für Fachkräfte","Eine Hilfsorganisation für Seenotrettung"],a:0,e:"Frontex unterstützt die Mitgliedstaaten bei der Sicherung der EU-Außengrenzen."},
+ {q:"Was versteht man unter der „Externalisierung“ der EU-Grenzpolitik?",o:["Grenzschutz wird in Transit- und Herkunftsländer vorverlagert","Die EU öffnet ihre Außengrenzen","Migranten werden in Europa verteilt","Die EU schafft den Schengen-Raum ab"],a:0,e:"Beispiele: EU-Türkei-Abkommen 2016, Kooperation mit Libyen; Entwicklungshilfe wird an Bedingungen geknüpft."},
+ {q:"Welche Maßnahme soll gezielt „erwünschte“ Zuwanderer nach Europa holen?",o:["Die Blaue Karte EU für Hochqualifizierte","Hotspot-Zentren in Griechenland","Frontex-Patrouillen","Grenzzäune"],a:0,e:"Die Blaue Karte senkt Hürden für Fachkräfte; Familienangehörige dürfen sofort arbeiten („Wettbewerb um kluge Köpfe“)."},
+ {q:"Was ist ein zentraler Streitpunkt in der EU-Migrationspolitik?",o:["Die gerechte Verteilung der Asylsuchenden auf die Mitgliedstaaten","Die Abschaffung des Euro","Die Höhe der Rücküberweisungen","Die Altersstruktur Katars"],a:0,e:"Seit 12.06.2026 gilt das reformierte GEAS mit Solidaritätsmechanismus und mehr Grenzverfahren – umstritten bleibt es weiterhin."},
+ {q:"Welche Route über das Mittelmeer forderte 2014–2020 die meisten Toten und Vermissten?",o:["Die zentrale Mittelmeerroute (Libyen/Tunesien → Italien/Malta)","Die westliche Route (Marokko → Spanien)","Die östliche Route (Türkei → Griechenland)","Die Route über den Ärmelkanal"],a:0,e:"Laut UN über 17.000 Tote und Vermisste allein auf der zentralen Route (2014–2020)."},
+ {q:"Welche Akteure zählen zu den „Wegbereitern“ der Migration?",o:["Schleuser, Vermittlungsagenturen und Verwandte im Ausland","Nur Regierungen der Zielländer","Ausschließlich Hilfsorganisationen","Frontex und die UNO"],a:0,e:"Wegbereiter erleichtern oder lösen Migration aus; Verwandte bilden soziale Netzwerke."},
+ {q:"Was versteht man unter Arbeitsmigration?",o:["Wanderung, um im Zielland eine Erwerbstätigkeit aufzunehmen","Flucht vor Krieg","Umzug in den Ruhestand","Wanderung zu Studienzwecken"],a:0,e:"Beispiel: Nepalesen und Inder auf den Baustellen in Katar; früher „Gastarbeiter“ in Deutschland."},
+];
+function newTest(){document.getElementById('tEnd').innerHTML='';
+  renderMC(document.getElementById('tq'),shuffle(TQ).slice(0,15),document.getElementById('tScore'),document.getElementById('tBar'),'Abschlusstest',(r,n)=>{
+    const p=r/n;document.getElementById('tEnd').innerHTML=`<div class="card ${p>=.8?'info':'tip'}"><b>${r} von ${n} richtig (${Math.round(p*100)} %).</b> ${p>=.9?'Hervorragend – du bist bereit für die Klausur! 🎉':p>=.7?'Gut! Wiederhole die Erklärungen der falschen Fragen.':'Arbeite die Karteikarten und Kapitel noch einmal durch und starte dann einen neuen Test.'}</div>`});}
+document.getElementById('tNew').onclick=newTest; newTest();
+</script>
+</body>
+</html>
